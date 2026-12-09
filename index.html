@@ -369,7 +369,7 @@ src="https://www.facebook.com/tr?id=1506198771342514&ev=PageView&noscript=1"/></
 
 <script>
 (function(){
-  // Topo igual ao anúncio: ?v=culpa | ?v=prova | ?v=2027 (ou utm_content contendo essas palavras)
+  // Topo igual ao anúncio: ?v=culpa | ?v=prova | ?v=valor | sem parâmetro = 2027 (ou utm_content contendo essas palavras)
   var q = new URLSearchParams(location.search);
   var key = ((q.get('v') || '') + ' ' + (q.get('utm_content') || '') + ' ' + (q.get('utm_campaign') || '')).toLowerCase();
   var V = {
@@ -382,9 +382,14 @@ src="https://www.facebook.com/tr?id=1506198771342514&ev=PageView&noscript=1"/></
       hook: '<p class="eb">MENSAGEM REAL DE UMA MÃE</p><p class="q it">“Acabei os 30 dias e nunca tinha visto meu filho tão próximo de Deus assim.”</p>',
       h1: '30 Dias Orando <em>Pelos Meus Filhos</em>',
       sub: 'Um diário devocional para mães. 10 minutos por dia para levar cada filho a Deus pelo nome.'
+    },
+    valor: {
+      hook: '<p class="eb">AQUI FUNCIONA DIFERENTE</p><p class="q">Você escolhe o valor. <em>A partir de R$10.</em></p>',
+      h1: 'Diário completo + 2 bônus <em>com acesso na hora</em>',
+      sub: '30 Dias Orando Pelos Meus Filhos: 10 minutos por dia para levar cada filho a Deus pelo nome.'
     }
   };
-  var v = key.indexOf('culpa') > -1 ? V.culpa : (key.indexOf('prova') > -1 ? V.prova : null);
+  var v = key.indexOf('culpa') > -1 ? V.culpa : (key.indexOf('prova') > -1 ? V.prova : (key.indexOf('valor') > -1 ? V.valor : null));
   if (v) {
     document.getElementById('hook').innerHTML = v.hook;
     document.getElementById('h1').innerHTML = v.h1;
