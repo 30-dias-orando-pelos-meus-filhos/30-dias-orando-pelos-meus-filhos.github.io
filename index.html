@@ -7,7 +7,9 @@
 <meta name="description" content="Um diário de 30 dias, 10 minutos por dia, para levar cada filho a Deus pelo nome. Diário completo + 2 bônus. Você escolhe o valor, a partir de R$10.">
 <meta property="og:title" content="30 Dias Orando Pelos Meus Filhos">
 <meta property="og:description" content="Diário completo + 2 bônus. 10 minutos por dia para levar cada filho a Deus pelo nome.">
-<meta property="og:image" content="capa.jpg">
+<meta property="og:image" content="https://30-dias-orando-pelos-meus-filhos.github.io/capa.jpg">
+<meta property="og:url" content="https://30-dias-orando-pelos-meus-filhos.github.io/">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
@@ -396,13 +398,27 @@ src="https://www.facebook.com/tr?id=1506198771342514&ev=PageView&noscript=1"/></
     document.getElementById('sub').innerHTML = v.sub;
   }
 
-  // Leva as UTMs do anúncio para o checkout da Hotmart e marca o início da compra no Pixel
+  // Clarity: marca de qual anúncio a visita veio, para filtrar as gravações
+  var anuncio = v === V.culpa ? 'culpa' : v === V.prova ? 'prova' : v === V.valor ? 'valor' : '2027';
+  try {
+    clarity('set', 'anuncio', anuncio);
+    if (q.get('utm_source')) clarity('set', 'origem', q.get('utm_source'));
+    if (q.get('utm_content')) clarity('set', 'utm_content', q.get('utm_content'));
+  } catch(e) {}
+
+  // Leva as UTMs do anúncio para o checkout da Hotmart.
+  // src e sck são os campos que a Hotmart mostra no relatório de vendas.
   var pass = [];
   q.forEach(function(val, k){ if (/^(utm_|src|sck|fbclid)/.test(k)) pass.push(encodeURIComponent(k) + '=' + encodeURIComponent(val)); });
+  if (!q.get('src')) pass.push('src=' + encodeURIComponent(q.get('utm_source') || 'direto'));
+  if (!q.get('sck')) pass.push('sck=' + encodeURIComponent(q.get('utm_content') || anuncio));
   document.querySelectorAll('a.buy').forEach(function(a){
     if (pass.length) a.href += '&' + pass.join('&');
     a.addEventListener('click', function(){
-      try { fbq('track', 'InitiateCheckout', {value: parseFloat(a.dataset.value), currency: 'BRL', content_name: '30 dias orando pelos meus filhos'}); } catch(e) {}
+      var valor = parseFloat(a.dataset.value);
+      // Evento próprio no clique (o checkout da Hotmart já registra o InitiateCheckout)
+      try { fbq('trackCustom', 'CliqueComprar', {value: valor, currency: 'BRL', anuncio: anuncio}); } catch(e) {}
+      try { clarity('set', 'preco_clicado', String(valor)); clarity('event', 'clique_comprar_' + String(valor).replace('.', '_')); } catch(e) {}
     });
   });
 
